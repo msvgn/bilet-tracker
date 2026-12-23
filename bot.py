@@ -10,13 +10,13 @@ CHAT_ID = os.environ["CHAT_ID"]
 HEDEFLER = [
     {
         "ad": "Biletinial - Oyun Adı 1",
-        "url": "https://biletinial.com/tr-tr/tiyatro/ornek-oyun-1",
+        "url": "https://biletinial.com/tr-tr/tiyatro/fosforlu-cevriye-ibb",
         "bulunmali": ["bilet al", "seans seç"],     # Bunlardan EN AZ BİRİ geçmeli
         "olmamali": ["tükendi", "satışa kapalı"],    # Bunlardan HİÇBİRİ geçmemeli
     },
     {
         "ad": "İBB Şehir Tiyatroları - Oyun Adı 2",
-        "url": "https://sehirtiyatrolari.ibb.istanbul/oyun/ornek-oyun-2",
+        "url": "https://sehirtiyatrolari.ibb.istanbul/oyun/fosforlu-cevriye",
         "bulunmali": ["bilet al"],
         "olmamali": ["tükendi"],
     },
