@@ -20,12 +20,7 @@ HEDEFLER = [
         "bulunmali": ["bilet al"],
         "olmamali": ["tükendi"],
     },
-    {
-        "ad": "Biletix / Passo - Oyun Adı 3",
-        "url": "https://ornek-site.com/oyun-3",
-        "bulunmali": ["satın al", "bilet seç"],
-        "olmamali": ["tüm biletler tükendi"],
-    },
+   
 ]
 
 HEADERS = {
