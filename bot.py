@@ -35,8 +35,10 @@ HEADERS = {
     "Accept-Language": "tr-TR,tr;q=0.9,en;q=0.8",
 }
 
+
 def tr_kucult(metin: str) -> str:
     return metin.replace("İ", "i").replace("I", "ı").lower().replace("\u0307", "")
+
 
 def telegram_gonder(mesaj: str):
     api_url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
@@ -46,6 +48,7 @@ def telegram_gonder(mesaj: str):
         timeout=15,
     )
     yanit.raise_for_status()
+
 
 def site_kontrol_et(hedef: dict) -> bool:
     yanit = requests.get(hedef["url"], headers=HEADERS, timeout=20)
@@ -73,6 +76,7 @@ def site_kontrol_et(hedef: dict) -> bool:
     print(f"[YOK] {hedef['ad']}")
     return False
 
+
 def main():
     baslangic = time.time()
     bildirilenler = set()
@@ -97,4 +101,14 @@ def main():
             break
 
         bekleme = random.randint(KONTROL_MIN, KONTROL_MAX)
-        kalan = TOPLAM_SURE - (time.
+        kalan = TOPLAM_SURE - (time.time() - baslangic)
+        if kalan <= bekleme:
+            print("4 dakikalık süre tamamlandı, sıradaki otomatik çalışmaya geçiliyor.")
+            break
+
+        print(f"Sonraki kontrol için {bekleme} saniye bekleniyor...")
+        time.sleep(bekleme)
+
+
+if __name__ == "__main__":
+    main()
