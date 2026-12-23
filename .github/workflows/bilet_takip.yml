@@ -1,9 +1,6 @@
 name: Tiyatro Bilet Takip
 
 on:
-  schedule:
-    # GitHub Actions en sık 5 dakikada bir çalışmayı destekler
-    - cron: '*/5 * * * *'
   workflow_dispatch: # İstediğiniz an tek tuşla manuel test etmek için
 
 concurrency:
