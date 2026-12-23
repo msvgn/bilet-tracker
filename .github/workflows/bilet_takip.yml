@@ -1,0 +1,32 @@
+name: Tiyatro Bilet Takip
+
+on:
+  schedule:
+    # GitHub Actions en sık 5 dakikada bir çalışmayı destekler
+    - cron: '*/5 * * * *'
+  workflow_dispatch: # İstediğiniz an tek tuşla manuel test etmek için
+
+concurrency:
+  group: bilet-takip
+  cancel-in-progress: false
+
+jobs:
+  kontrol:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depo dosyalarını indir
+        uses: actions/checkout@v4
+
+      - name: Python kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Gerekli kütüphaneleri yükle
+        run: pip install requests beautifulsoup4
+
+      - name: Bilet kontrolünü çalıştır
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.CHAT_ID }}
+        run: python bot.py
