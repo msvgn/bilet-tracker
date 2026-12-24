@@ -16,11 +16,13 @@ HEDEFLER = [
         "ad": "Biletinial - Fosforlu Cevriye",
         "url": "https://biletinial.com/tr-tr/tiyatro/fosforlu-cevriye-ibb",
         "buton_kelimeleri": ["biletini al", "bilet al", "bilet seç", "satın al", "koltuk seç", "seans seç"],
+        "sabit_buton_sayisi": 2,  # Bilet yokken sayfada sabit duran 2 butonu yok say
     },
     {
         "ad": "İBB Şehir Tiyatroları - Fosforlu Cevriye",
         "url": "https://sehirtiyatrolari.ibb.istanbul/oyun/fosforlu-cevriye",
         "buton_kelimeleri": ["biletini al", "bilet al", "bilet seç", "satın al", "koltuk seç"],
+        "sabit_buton_sayisi": 0,
     },
 ]
 
@@ -62,15 +64,16 @@ def site_kontrol_et(hedef: dict) -> bool:
     tum_metin = tr_kucult(soup.get_text(" ", strip=True))
     tukendi_sayisi = tum_metin.count("tükendi")
     aranacaklar = [tr_kucult(k) for k in hedef.get("buton_kelimeleri", [])]
+    sabit_esik = hedef.get("sabit_buton_sayisi", 0)
 
     aktif_butonlar = []
+    buton_detaylari = []
     for el in soup.find_all(["a", "button"]):
         yazi = tr_kucult(el.get_text(" ", strip=True))
         if not yazi or len(yazi) > 35:
             continue
 
         href = (el.get("href") or "").strip().lower()
-        # Sadece sayfa içi aşağı kaydıran (#seanslar vb.) sahte butonları ele
         if href.startswith("#") and len(href) > 1 and not el.has_attr("onclick"):
             continue
 
@@ -88,19 +91,25 @@ def site_kontrol_et(hedef: dict) -> bool:
             continue
 
         if any(k in yazi for k in aranacaklar):
-            detay = f"{yazi} [{href[:45]}]" if href else yazi
-            aktif_butonlar.append(detay)
+            aktif_butonlar.append(yazi)
+            el_id = el.get("id") or "-"
+            onclick = (el.get("onclick") or "-")[:40]
+            buton_detaylari.append(
+                f"tag={el.name} id={el_id} class='{siniflar}' href='{href[:30]}' onclick='{onclick}'"
+            )
 
     print(
         f"Metin uzunluğu: {len(tum_metin)} | "
         f"'tükendi' sayısı: {tukendi_sayisi} | "
-        f"Aktif bilet butonu: {aktif_butonlar}"
+        f"Aktif buton: {len(aktif_butonlar)} (sabit eşik: {sabit_esik})"
     )
+    if buton_detaylari:
+        print(f"Buton detayları: {buton_detaylari}")
 
-    if aktif_butonlar:
+    if len(aktif_butonlar) > sabit_esik:
         mesaj = (
             f"🎭 Bilet açıldı: {hedef['ad']}\n"
-            f"Bulunan buton: {', '.join(aktif_butonlar[:3])}\n"
+            f"Bulunan aktif buton sayısı: {len(aktif_butonlar)}\n"
             f"Hemen kontrol et:\n{hedef['url']}"
         )
         telegram_gonder(mesaj)
