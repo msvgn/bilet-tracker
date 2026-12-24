@@ -4,8 +4,8 @@ import time
 import requests
 from bs4 import BeautifulSoup
 
-BOT_TOKEN = os.environ["9219022618:AAHaj8852ApjFSGXAoT1XSAJRtaUPSVwmRw"]
-CHAT_ID = os.environ["1464635753"]
+BOT_TOKEN = os.environ["BOT_TOKEN"]
+CHAT_ID = os.environ["CHAT_ID"]
 
 KONTROL_MIN = 45    # En az bekleme süresi (saniye)
 KONTROL_MAX = 60    # En fazla bekleme süresi (saniye)
