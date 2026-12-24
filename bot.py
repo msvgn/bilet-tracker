@@ -16,11 +16,24 @@ HEDEFLER = [
         "ad": "Biletinial - Fosforlu Cevriye",
         "url": "https://biletinial.com/tr-tr/tiyatro/fosforlu-cevriye-ibb",
         "buton_kelimeleri": ["biletini al", "bilet al", "bilet seç", "satın al", "koltuk seç", "seans seç"],
-        "sabit_buton_sayisi": 2,  # Bilet yokken sayfada sabit duran 2 butonu yok say
+        "sabit_buton_sayisi": 2,
     },
     {
         "ad": "İBB Şehir Tiyatroları - Fosforlu Cevriye",
         "url": "https://sehirtiyatrolari.ibb.istanbul/oyun/fosforlu-cevriye",
+        "buton_kelimeleri": ["biletini al", "bilet al", "bilet seç", "satın al", "koltuk seç"],
+        "sabit_buton_sayisi": 0,
+    },
+    # --- GEÇİCİ TEST (Test başlayınca bu 2 bloğu silin) ---
+    {
+        "ad": "TEST - Biletinial",
+        "url": "https://biletinial.com/tr-tr/tiyatro/ozgur-turhan-yepyenisi",
+        "buton_kelimeleri": ["biletini al", "bilet al", "bilet seç", "satın al", "koltuk seç", "seans seç"],
+        "sabit_buton_sayisi": 2,
+    },
+    {
+        "ad": "TEST - İBB",
+        "url": "https://sehirtiyatrolari.ibb.istanbul/oyun/bir-ziyaret",
         "buton_kelimeleri": ["biletini al", "bilet al", "bilet seç", "satın al", "koltuk seç"],
         "sabit_buton_sayisi": 0,
     },
