@@ -15,12 +15,12 @@ HEDEFLER = [
     {
         "ad": "Biletinial - Fosforlu Cevriye",
         "url": "https://biletinial.com/tr-tr/tiyatro/fosforlu-cevriye-ibb",
-        "buton_kelimeleri": ["bilet al", "satın al", "koltuk seç", "seans seç"],
+        "buton_kelimeleri": ["biletini al", "bilet al", "bilet seç", "satın al", "koltuk seç", "seans seç"],
     },
     {
         "ad": "İBB Şehir Tiyatroları - Fosforlu Cevriye",
         "url": "https://sehirtiyatrolari.ibb.istanbul/oyun/fosforlu-cevriye",
-        "buton_kelimeleri": ["bilet al", "satın al", "koltuk seç"],
+        "buton_kelimeleri": ["biletini al", "bilet al", "bilet seç", "satın al", "koltuk seç"],
     },
 ]
 
@@ -55,7 +55,7 @@ def site_kontrol_et(hedef: dict) -> bool:
 
     soup = BeautifulSoup(yanit.text, "html.parser")
 
-    # Menü ve alt bilgi alanlarındaki genel "Bilet Al" linklerini ele
+    # Menü ve alt bilgi alanlarındaki genel linkleri ele
     for bolum in soup(["header", "nav", "footer"]):
         bolum.decompose()
 
@@ -67,6 +67,11 @@ def site_kontrol_et(hedef: dict) -> bool:
     for el in soup.find_all(["a", "button"]):
         yazi = tr_kucult(el.get_text(" ", strip=True))
         if not yazi or len(yazi) > 35:
+            continue
+
+        href = (el.get("href") or "").strip().lower()
+        # Sadece sayfa içi aşağı kaydıran (#seanslar vb.) sahte butonları ele
+        if href.startswith("#") and len(href) > 1 and not el.has_attr("onclick"):
             continue
 
         siniflar = " ".join(el.get("class", [])).lower()
@@ -83,7 +88,8 @@ def site_kontrol_et(hedef: dict) -> bool:
             continue
 
         if any(k in yazi for k in aranacaklar):
-            aktif_butonlar.append(yazi)
+            detay = f"{yazi} [{href[:45]}]" if href else yazi
+            aktif_butonlar.append(detay)
 
     print(
         f"Metin uzunluğu: {len(tum_metin)} | "
