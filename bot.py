@@ -9,20 +9,18 @@ CHAT_ID = os.environ["CHAT_ID"]
 
 KONTROL_MIN = 45    # En az bekleme süresi (saniye)
 KONTROL_MAX = 60    # En fazla bekleme süresi (saniye)
-TOPLAM_SURE = 240   # 4 dakika çalışıp kapanır (5 dk'lık cron ile çakışmaz)
+TOPLAM_SURE = 240   # 4 dakika çalışıp kapanır
 
 HEDEFLER = [
     {
         "ad": "Biletinial - Fosforlu Cevriye",
         "url": "https://biletinial.com/tr-tr/tiyatro/fosforlu-cevriye-ibb",
-        "bulunmali": ["bilet al", "seans seç"],     # Bunlardan EN AZ BİRİ geçmeli
-        "olmamali": ["tükendi", "satışa kapalı"],   # Bunlardan HİÇBİRİ geçmemeli
+        "buton_kelimeleri": ["bilet al", "satın al", "koltuk seç", "seans seç"],
     },
     {
         "ad": "İBB Şehir Tiyatroları - Fosforlu Cevriye",
         "url": "https://sehirtiyatrolari.ibb.istanbul/oyun/fosforlu-cevriye",
-        "bulunmali": ["bilet al"],
-        "olmamali": ["tükendi"],
+        "buton_kelimeleri": ["bilet al", "satın al", "koltuk seç"],
     },
 ]
 
@@ -56,19 +54,49 @@ def site_kontrol_et(hedef: dict) -> bool:
     yanit.raise_for_status()
 
     soup = BeautifulSoup(yanit.text, "html.parser")
-    metin = tr_kucult(soup.get_text(" ", strip=True))
 
-    bulunmali = [tr_kucult(k) for k in hedef.get("bulunmali", [])]
-    olmamali = [tr_kucult(k) for k in hedef.get("olmamali", [])]
+    # Menü ve alt bilgi alanlarındaki genel "Bilet Al" linklerini ele
+    for bolum in soup(["header", "nav", "footer"]):
+        bolum.decompose()
 
-    bulunanlar = [k for k in bulunmali if k in metin]
-    yasaklilar = [k for k in olmamali if k in metin]
+    tum_metin = tr_kucult(soup.get_text(" ", strip=True))
+    tukendi_sayisi = tum_metin.count("tükendi")
+    aranacaklar = [tr_kucult(k) for k in hedef.get("buton_kelimeleri", [])]
 
-    print(f"Metin uzunluğu: {len(metin)} | Bulunan: {bulunanlar} | Engelleyen: {yasaklilar}")
+    aktif_butonlar = []
+    for el in soup.find_all(["a", "button"]):
+        yazi = tr_kucult(el.get_text(" ", strip=True))
+        if not yazi or len(yazi) > 35:
+            continue
 
-    istenen_var = bool(bulunanlar) if bulunmali else True
-    if istenen_var and not yasaklilar:
-        mesaj = f"🎭 Bilet açıldı: {hedef['ad']}\nHemen kontrol et:\n{hedef['url']}"
+        siniflar = " ".join(el.get("class", [])).lower()
+        devre_disi = (
+            el.has_attr("disabled")
+            or "disabled" in siniflar
+            or "pasif" in siniflar
+            or "tukendi" in siniflar
+            or "sold-out" in siniflar
+            or "tükendi" in yazi
+            or "kapalı" in yazi
+        )
+        if devre_disi:
+            continue
+
+        if any(k in yazi for k in aranacaklar):
+            aktif_butonlar.append(yazi)
+
+    print(
+        f"Metin uzunluğu: {len(tum_metin)} | "
+        f"'tükendi' sayısı: {tukendi_sayisi} | "
+        f"Aktif bilet butonu: {aktif_butonlar}"
+    )
+
+    if aktif_butonlar:
+        mesaj = (
+            f"🎭 Bilet açıldı: {hedef['ad']}\n"
+            f"Bulunan buton: {', '.join(aktif_butonlar[:3])}\n"
+            f"Hemen kontrol et:\n{hedef['url']}"
+        )
         telegram_gonder(mesaj)
         print(f"[BİLET BULUNDU] {hedef['ad']} - Telegram bildirimi gönderildi!")
         return True
